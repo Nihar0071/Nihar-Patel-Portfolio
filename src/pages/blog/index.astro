@@ -3,15 +3,12 @@ import Base from '../../layouts/Base.astro';
 import { day, getPosts } from '../../lib/content';
 const posts = await getPosts();
 ---
-<Base title="Writing · Nihar Patel" description="Longer reports and notes." noindex={posts.length === 0}>
-  <article data-scene="attention">
-    <p class="m"><a href="/">← The story</a></p>
-    <header><h2>Writing</h2></header>
-    {posts.length === 0 && <p class="close" style="text-align:center">Nothing published yet.</p>}
+<Base title="Writing · Nihar Patel" description="Longer write-ups and notes." noindex={posts.length === 0}>
+  <article class="report">
+    <header><div class="m">Writing</div><h1>Notes and write-ups</h1></header>
+    {posts.length === 0 && <p class="mut">Nothing published yet.</p>}
     <div class="list">
-      {posts.map((p) => (
-        <div><b><a href={`/blog/${p.id}/`}>{p.data.title}</a></b><span class="m">{day(p.data.date)}</span><p>{p.data.summary}</p></div>
-      ))}
+      {posts.map((p) => <a href={`/blog/${p.id}/`}><span class="m">{day(p.data.date)}</span><span>{p.data.title}</span><span class="m">→</span></a>)}
     </div>
   </article>
 </Base>

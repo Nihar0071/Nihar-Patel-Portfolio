@@ -1,17 +1,20 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/newsreader/opsz-italic.css';
-import '@fontsource-variable/geist-mono';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
 import '../styles/global.css';
+import { getPosts } from '../lib/content';
 
-interface Props { title: string; description: string; paged?: boolean; noindex?: boolean; caption?: boolean }
-const { title, description, paged = false, noindex = false, caption = false } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean; home?: boolean }
+const { title, description, noindex = false, home = false } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
+const writing = (await getPosts()).length > 0;
 ---
 <!doctype html>
-<html lang="en" class:list={{ paged }}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,29 +26,37 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/avatar-2.jpg', Astro.site)} />
     <meta name="twitter:card" content="summary" />
     {noindex && <meta name="robots" content="noindex" />}
     <script is:inline>
-      // Set the theme before first paint.
       (() => {
         let saved;
         try { saved = localStorage.getItem('theme'); } catch {}
         const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = saved === 'paper' || saved === 'tide' ? saved : dark ? 'tide' : 'paper';
+        document.documentElement.dataset.theme = saved === 'paper' || saved === 'graphite' ? saved : dark ? 'graphite' : 'paper';
       })();
     </script>
   </head>
   <body>
-    <canvas id="backdrop" aria-hidden="true"></canvas>
-    <main><slot /></main>
-    {caption && <div id="caption" class="m" aria-hidden="true"></div>}
-    <div id="themes" role="group" aria-label="Theme">
-      <button type="button" data-set="paper" aria-label="Light theme">☀<span> Light</span></button>
-      <button type="button" data-set="tide" aria-label="Tide theme">☾<span> Tide</span></button>
+        <header class="bar">
+      <a class="mark" href="/">{home ? 'NP' : '← Nihar Patel'}</a>
+      <nav>
+        <a href="/#experience">Experience</a>
+        <a href="/#work">Work</a>
+        <a href="/#research">Research</a>
+        {writing && <a href="/blog/">Writing</a>}
+        <a href="/resume.pdf">Résumé</a>
+      </nav>
+      <div id="themes" role="group" aria-label="Theme">
+        <button type="button" data-set="paper" aria-label="Light theme">☀</button>
+        <button type="button" data-set="graphite" aria-label="Dark theme">☾</button>
+      </div>
+    </header>
+    <div class="frame">
+      <main><slot /></main>
+      <footer class="foot">© {new Date().getFullYear()} Nihar Patel · Built with Astro</footer>
     </div>
-    <script>
-      import '../scripts/backdrop.js';
-      import '../scripts/theme.js';
-    </script>
+    <script>import '../scripts/theme.js';</script>
   </body>
 </html>

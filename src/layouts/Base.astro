@@ -1,0 +1,51 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+
+interface Props { title: string; description: string; paged?: boolean; noindex?: boolean; caption?: boolean }
+const { title, description, paged = false, noindex = false, caption = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" class:list={{ paged }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script is:inline>
+      // Set the theme before first paint.
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved === 'paper' || saved === 'tide' ? saved : dark ? 'tide' : 'paper';
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas id="backdrop" aria-hidden="true"></canvas>
+    <main><slot /></main>
+    {caption && <div id="caption" class="m" aria-hidden="true"></div>}
+    <div id="themes" role="group" aria-label="Theme">
+      <button type="button" data-set="paper" aria-label="Light theme">☀<span> Light</span></button>
+      <button type="button" data-set="tide" aria-label="Tide theme">☾<span> Tide</span></button>
+    </div>
+    <script>
+      import '../scripts/backdrop.js';
+      import '../scripts/theme.js';
+    </script>
+  </body>
+</html>

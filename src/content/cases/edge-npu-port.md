@@ -1,19 +1,25 @@
 ---
 order: 3
-nav: The chip
-layer: Layer 3 · The chip
-source: edge-npu-port
+name: "edge-npu-port"
+tagline: "Will a model run on a phone NPU, and what does int8 cost?"
+blurb: "Found why YOLO11n scored 0 mAP under int8 when the standard check said it was fine, then redesigned its detection head."
+tags: ["Edge", "Open source"]
+source: "edge-npu-port"
 sourceUrl: https://github.com/Nihar0071/edge-npu-port/tree/main
-title: int8 scored
-accent: zero.
 scene: quant
 context: Phone AI chips run fastest on small whole numbers, from −128 to 127, called int8. A model’s decimal numbers must be rounded to fit, like measuring with a coarser ruler. This tool checks whether a model survives the rounding, here YOLO11n, which spots objects in photos.
 wrong: After rounding, the detector found nothing at all. Yet the standard check said the numbers looked healthy.
 why: Box positions (0 to 640 pixels) and confidence scores (0 to 1) were stored together and shared one ruler. Each mark on it was about 2.5 apart, so every score rounded to 0. The check averaged over the big numbers and missed it.
 fix: End the chip’s work one step earlier, before the two are mixed, and let the phone’s main processor finish the maths. A new check now flags shared rulers automatically.
-result: 1.77 → 1.24 ms
-unit: per photo on a Galaxy S25 · accuracy within 1 point of the original
-bridge: Beneath every chip is the code that builds software for it.
+result: "1.77 → 1.24 ms"
+unit: "per photo on a Galaxy S25 · accuracy within 1 point of the original"
+metric:
+  label: "ms per image · Galaxy S25"
+  before: 1.77
+  after: 1.24
+  beforeLabel: "1.77"
+  afterLabel: "1.24"
+  big: "−30%"
 ---
 
 ## Accuracy, step by step

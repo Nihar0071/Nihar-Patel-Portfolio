@@ -1,19 +1,25 @@
 ---
 order: 5
-home: false
-nav: Search
-layer: Also built · Search
-source: Moleculic
+name: "Moleculic"
+tagline: "Hybrid search over conversations, in Rust"
+blurb: "Keyword, semantic and graph search over chat history. Fixed query expansion that hid exact product names like “Zapier”."
+tags: ["Search", "Open source"]
+source: "Moleculic"
 sourceUrl: https://github.com/NiharR007/RustIngester
-title: “Zapier”
-accent: found nothing.
 scene: graph
 context: Moleculic searches past conversations three ways, by exact words, by meaning, and by following links between related ideas. It is written in Rust on top of PostgreSQL.
 wrong: Searching for one product name returned no results.
 why: The search padded the query with guessed related words, then filtered the results too strictly.
 fix: Expand only known technical words, match them more tightly, and make the filter more forgiving.
-result: 0 → 5
-unit: matching messages
+result: "0 → 5"
+unit: "matching messages"
+metric:
+  label: "messages found for “Zapier”"
+  before: 0.15
+  after: 5
+  beforeLabel: "0"
+  afterLabel: "5"
+  big: "0 → 5"
 ---
 
 ## What it looked like

@@ -1,6 +1,6 @@
 # Nihar Patel — portfolio
 
-Astro site. Light and Tide themes, one page-by-page story on the home page, a full report per case, and a Markdown blog.
+Astro site in a blueprint style: Graphite (dark) and Paper (light) themes, a case study per project, a Markdown blog, and a live view counter (Netlify Function + Netlify Blobs).
 
 ```bash
 npm install
@@ -11,8 +11,10 @@ npm run dev
 
 | What | Where |
 |---|---|
-| Home page story, "Now", path | `src/pages/index.astro` |
-| A case (home summary and full report) | `src/content/cases/*.md` |
+| Home page: experience, papers, education | `src/pages/index.astro` |
+| Tech stack logos | `src/data/stack.json` |
+| View counter | `netlify/functions/views.mjs` (only runs on Netlify) |
+| A project card and its case study | `src/content/cases/*.md` |
 | A blog post | add `src/content/blog/my-post.md` (remove `draft: true`) |
 | Link a case to its blog post | set `post: my-post` in the case file |
 | Résumé link | add `public/resume.pdf` (a copy without a phone number) |

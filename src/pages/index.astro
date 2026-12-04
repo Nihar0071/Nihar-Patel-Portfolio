@@ -1,126 +1,161 @@
 ---
 import Base from '../layouts/Base.astro';
-import Links from '../components/Links.astro';
-import { getCases, getPosts } from '../lib/content';
+import Icon from '../components/Icon.astro';
+import { getCases, profile } from '../lib/content';
+import stack from '../data/stack.json';
 
-const cases = (await getCases()).filter((c) => c.data.home);
-const posts = new Set((await getPosts()).map((p) => p.id));
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
-const anchor = (nav: string) => slug(nav);
+const cases = await getCases();
+const filters = ['All', ...new Set(cases.flatMap((c) => c.data.tags))];
 
-const method = [
-  ['1 · Notice', 'Something is slow or failing. Pin down exactly what, and when.'],
-  ['2 · Measure', 'Time every part. Guessing is how the wrong part gets fixed.'],
-  ['3 · Explain', 'Trace it back to the first decision that led here, and why it was made.'],
-  ['4 · Fix', 'Change the cause, not the symptom. Then measure again.'],
+const jobs = [
+  { org: 'Seagate Technology', role: 'Machine Learning Engineer', when: 'Jan 2026 – Present', points: [
+    'Builds and operates the serving layer for an internal coding-agent tool used by 200+ firmware engineers, routing requests to 15+ LLMs across on-prem NVIDIA L40 and Azure GPU clusters on Kubernetes.',
+    'Profiled and tuned multi-GPU vLLM serving (tensor parallelism, FP8, prefix caching, chunked prefill) to under 300 ms P99 time to first token.',
+    'Traced a production serving stall to KV-cache memory exhaustion and a recompute-preemption cascade; an FP8 KV cache and concurrency caps cut pipeline failures by 90%.',
+    'Built serving observability in Prometheus, and Check-Eval, a checklist-based LLM-as-judge that scores production outputs to catch regressions before users do.',
+  ] },
+  { org: 'Seagate Technology', role: 'Machine Learning Engineer Intern', when: 'May 2025 – Dec 2025', points: [
+    'Built an agentic purchase-order pipeline (LangGraph, Microsoft Graph, SAP), load-tested at 1,000+ orders a day, with batch-level fault isolation and targeted retries.',
+    'Built retrieval over 100K+ internal documents from 9+ departments, cutting end-to-end LLM query latency by 20%.',
+    'Built a multi-agent project intake service on the A2A protocol with Pydantic-validated message schemas.',
+  ] },
+  { org: 'Inferenz AI', role: 'Software Engineer', when: 'May 2024 – Aug 2024', points: [
+    'Built user-facing, inference-backed ML features in Rust for 20+ enterprise clients.',
+    'Refactored request and state-management pipelines for lower latency and memory use.',
+  ] },
 ];
-const path = [
-  ['Nirma University · B.Tech. Computer Science', '2020 – 24', 'First research: two first-author papers, on <a href="https://www.sciopen.com/article/10.3934/era.2023330">learning from private data</a> and on <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/dac.5545">drones for public safety</a>.'],
-  ['Inferenz AI · Software Engineer', '2024', 'Machine learning features written in Rust, where speed is the point.'],
-  ['Boston University · M.S. Computer Science', '2024 – 25', 'Graduate study, including deep reinforcement learning. The third first-author paper, in <a href="https://www.nature.com/articles/s41598-026-40881-0">Scientific Reports</a>, came from here.'],
-  ['Seagate · ML Engineer Intern', '2025', 'Software agents that read documents and file them into business systems.'],
-  ['Seagate · ML Engineer', '2026 – now', 'Keeping language models fast and dependable for an internal coding tool.'],
+const papers = [
+  { title: 'F-Transformer: Privacy-Preserving Federated Sequence Generation', venue: 'Scientific Reports', short: 'Sci. Reports', year: 2026, url: 'https://www.nature.com/articles/s41598-026-40881-0' },
+  { title: 'Federated Learning-aided LSTM for Price Prediction', venue: 'Electronic Research Archive', short: 'ERA', year: 2023, url: 'https://www.sciopen.com/article/10.3934/era.2023330' },
+  { title: 'CNN and UAV-based Public Safety Framework', venue: 'International Journal of Communication Systems', short: 'IJCS', year: 2023, url: 'https://onlinelibrary.wiley.com/doi/abs/10.1002/dac.5545' },
 ];
-const off = [
-  ['Play', 'Tennis, football and table tennis. FIFA on the PS5. One more game of 8 Ball Pool.'],
-  ['Art', 'Hokusai’s <i>The Great Wave</i>. Mostly, original drawings.'],
-  ['Sound', 'Tame Impala, Arctic Monkeys, Travis Scott, Arijit Singh.'],
-  ['Wear', 'Relaxed casuals. Mostly Zara.'],
-];
+const typing = ['tuning vLLM on L40 GPUs', 'testing schedulers beyond FCFS', 'reading PMPP', 'porting int8 models to phone NPUs'];
 ---
-<Base
-  title="Nihar Patel · ML systems engineer"
-  description="Slow has a reason. Four slow or broken systems, traced to their cause and fixed, from the server down to the build."
-  paged
-  caption
->
-  <section id="start" data-name="Start" data-scene="attention"><div class="in">
-    <div class="m">Nihar Patel · ML systems engineer</div>
-    <h1>Slow has<br /><em>a reason.</em></h1>
-    <p class="lead" style="margin-top:14px">Find it. Fix it.</p>
-    <Links />
-  </div></section>
+<Base title="Nihar Patel · ML systems engineer" description="Nihar Patel, Machine Learning Engineer at Seagate Technology. Builds and debugs the systems that serve large language models." home>
+  <section class="hero">
+    <canvas id="dots" aria-hidden="true"></canvas>
+    <div class="av" title="Nihar Patel">
+      <img src="/avatar-1.jpg" alt="Drawing of an astronaut floating in space" width="360" height="360" />
+      <img src="/avatar-2.jpg" alt="" width="360" height="360" aria-hidden="true" />
+      <i title="At work"></i>
+    </div>
+    <h1>Nihar Patel</h1>
+    <p class="role">Machine Learning Engineer at Seagate Technology</p>
+    <p class="typer">Currently <b id="typed" data-words={JSON.stringify(typing)}>{typing[0]}</b><u aria-hidden="true"></u></p>
+    <div class="icons">
+      <a href={profile.github} aria-label="GitHub"><Icon name="github" /></a>
+      <a href={profile.linkedin} aria-label="LinkedIn"><Icon name="linkedin" /></a>
+      <a href={profile.resume} aria-label="Résumé"><Icon name="resume" /></a>
+    </div>
+    <div class="cta"><a class="btn hot" href={profile.resume}>View résumé</a><span class="m">or</span><a class="plain" href="#work">See the work ↓</a></div>
+    <div class="status"><span>Tempe, AZ</span><span id="clock">Arizona time</span><span>ML Engineer · Seagate</span><span id="views" hidden></span></div>
+  </section>
 
-  <section id="the-idea" data-name="The idea" data-scene="cluster"><div class="in">
-    <div class="m">The idea</div>
-    <h2>A model is only as good as <em>the system around it.</em></h2>
-    <p class="lead">A brilliant AI model that takes ten seconds to answer, or falls over when a hundred people use it at once, is not much use. Usually the model itself is fine. The slowness lives in the parts around it: memory, scheduling, hardware, and the code that ties them together.</p>
-    <p class="bridge">The pages ahead go down through those parts, one layer at a time. <b>↓</b></p>
-  </div></section>
+  <section class="row" id="about">
+    <header><h2>About</h2></header>
+    <p class="about">ML systems engineer. Finds out <span class="chip hot">why</span> a model system is slow or failing, and fixes it: from <span class="chip">vLLM</span> on production GPU clusters at Seagate, to <span class="chip">Metal</span> on a laptop GPU, to <span class="chip">int8</span> on a phone’s AI chip. M.S. in Computer Science from Boston University, with three first-author papers.</p>
+  </section>
 
-  <section id="the-method" data-name="The method" data-scene="descent"><div class="in">
-    <div class="m">The method</div>
-    <h2>Four steps. <em>Every time.</em></h2>
-    <div class="cols four">{method.map(([k, v]) => <div><span class="m">{k}</span>{v}</div>)}</div>
-    <p class="bridge">Here is that method, applied four times, from the server down to the build. <b>↓</b></p>
-  </div></section>
+  <section class="row" id="experience">
+    <header><h2>Experience</h2><p>Production first, then the lab.</p></header>
+    <div class="tl">
+      {jobs.map((j) => (
+        <div>
+          <span class="m">{j.when}</span>
+          <h3>{j.role}</h3>
+          <div class="org">{j.org}</div>
+          <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
 
-  {cases.map(({ id, data: d }) => (
-    <section id={anchor(d.nav)} data-name={d.nav} data-scene={d.scene}><div class="in case">
-      <div class="m">{d.layer} · {d.sourceUrl ? <a href={d.sourceUrl}>{d.source} · code</a> : d.source}</div>
-      <h2>{d.title} <em>{d.accent}</em></h2>
-      <p class="ctx">{d.context}</p>
-      <div class="cols">
-        <div><span class="m">What went wrong</span>{d.wrong}</div>
-        <div><span class="m">Why</span>{d.why}</div>
-        <div><span class="m">What changed</span>{d.fix}</div>
+  <section class="row" id="work">
+    <header><h2>Work</h2><p>Each one traced to its cause.</p></header>
+    <div>
+      <div class="filters" role="group" aria-label="Filter work">
+        {filters.map((f, i) => <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>)}
       </div>
-      <div class="num">{d.result}</div>
-      <div class="m">{d.unit}</div>
-      <p class="m more">
-        <a href={`/cases/${id}/`}>Full report →</a>
-        {d.post && posts.has(d.post) && <> · <a href={`/blog/${d.post}/`}>The long version, on the blog →</a></>}
-      </p>
-      {d.bridge && <p class="bridge">{d.bridge} <b>↓</b></p>}
-    </div></section>
-  ))}
-
-  <section id="the-pattern" data-name="The pattern" data-scene="graph"><div class="in">
-    <div class="m">What the cases share</div>
-    <h2>The cause is never where it <em>first looks.</em></h2>
-    <div class="list">
-      <div><b>The server</b><span class="m">looked like</span><p>Too much traffic. It was a loop of thrown-away work.</p></div>
-      <div><b>The GPU</b><span class="m">looked like</span><p>Slow maths. It was one small list, rebuilt again and again.</p></div>
-      <div><b>The chip</b><span class="m">looked like</span><p>Healthy numbers. Every score was zero.</p></div>
-      <div><b>Search · <a href="/cases/moleculic/">Moleculic</a></b><span class="m">looked like</span><p>A missing word. “Zapier” was in the data; guessed extra words and a strict filter hid it.</p></div>
+      {cases.map(({ id, data: d }) => {
+        const top = Math.max(d.metric.before, d.metric.after);
+        return (
+          <article class="proj" data-tags={d.tags.join('|')}>
+            <div class="txt">
+              <h3>
+                <a href={`/cases/${id}/`}>{d.name}</a>
+                {d.sourceUrl && <a class="pill" href={d.sourceUrl}>Source ↗</a>}
+              </h3>
+              <div class="sub">{d.tagline}</div>
+              <p>{d.blurb}</p>
+              <div class="tags">{d.tags.map((t) => <span class="tag">{t}</span>)}</div>
+              <a class="m more" href={`/cases/${id}/`}>Read the case study →</a>
+            </div>
+            <div class="term" aria-label={`${d.metric.label}: ${d.metric.beforeLabel} before, ${d.metric.afterLabel} after`}>
+              <div class="dots3"><i></i><i></i><i></i></div>
+              <div class="k">$ measure --metric "{d.metric.label}"</div>
+              <div class="k">before · {d.metric.beforeLabel}</div>
+              <div class="bar"><i style={`--w:${(d.metric.before / top) * 100}%`}></i></div>
+              <div class="k">after · {d.metric.afterLabel}</div>
+              <div class="bar after"><i style={`--w:${(d.metric.after / top) * 100}%`}></i></div>
+              <div class="big">{d.metric.big}</div>
+            </div>
+          </article>
+        );
+      })}
     </div>
-    <p class="close">So the work starts by measuring, not guessing.</p>
-  </div></section>
+  </section>
 
-  <section id="path" data-name="Path" data-scene="cluster"><div class="in">
-    <div class="m">The path</div>
-    <h2>A game of <em>why.</em></h2>
-    <p class="lead">Behind most slow systems is an early, first-principles decision that later causes trouble. Tracing it back is the fun part: a game of finding out why things behave the way they do.</p>
-    <div class="list">{path.map(([a, when, p]) => <div><b>{a}</b><span class="m">{when}</span><p set:html={p} /></div>)}</div>
-  </div></section>
-
-  <section id="now" data-name="Now" data-scene="sched"><div class="in">
-    <div class="m">Now · December 2026</div>
-    <h2>Next <em>questions.</em></h2>
+  <section class="row" id="research">
+    <header><h2>Research</h2><p>First author, all three.</p></header>
     <div class="list">
-      <div><b>Life after first-come, first-served</b><span class="m">trying</span><p>Does serving requests in a different order change what a model server can do?</p></div>
-      <div><b>Programming Massively Parallel Processors</b><span class="m">reading</span><p>How graphics processors actually work.</p></div>
-      <div><b>Cloudflare’s outage</b><span class="m">studying</span><p>What failed, and what it teaches.</p></div>
-      <div><b>Python → Rust at Anthropic</b><span class="m">studying</span><p>Why a team would change languages.</p></div>
-      <div><b><a href="https://www.aifuturesmodel.com/">AI Futures</a> and the compute crunch</b><span class="m">watching</span><p>Where AI is heading, and whether there are enough chips for it.</p></div>
-      <div><b>The Da Vinci Code and Origin</b><span class="m">reading</span><p>Both at once.</p></div>
+      {papers.map((p) => (
+        <a href={p.url} target="_blank" rel="noopener"><span class="m">{p.year}</span><span>{p.title}</span><span class="m" title={p.venue}>{p.short} ↗</span></a>
+      ))}
     </div>
-  </div></section>
+  </section>
 
-  <section id="off-the-clock" data-name="Off the clock" data-scene="play"><div class="in">
-    <div class="m">Off the clock</div>
-    <h2>Off the <em>clock.</em></h2>
-    <div class="cols four">{off.map(([k, v]) => <div><span class="m">{k}</span><p set:html={v} /></div>)}</div>
-    <p class="close">Same habit, different court: watch, adjust, try again.</p>
-  </div></section>
+  <section class="row" id="education">
+    <header><h2>Education</h2></header>
+    <div class="edu">
+      <div><span class="m">2024 – 25</span><h3>M.S. Computer Science</h3> <span class="mut">— Boston University · GPA 4.0</span></div>
+      <div><span class="m">2020 – 24</span><h3>B.Tech. Computer Science and Engineering</h3> <span class="mut">— Nirma University</span></div>
+    </div>
+  </section>
 
-  <section id="contact" data-name="Contact" data-scene="attention"><div class="in">
-    <div class="m">Contact</div>
-    <h2>What’s <em>breaking?</em></h2>
-    <p class="lead">Slow models, strange failures and good postmortems are all welcome.</p>
-    <Links />
-  </div></section>
+  <section class="row" id="stack">
+    <header><h2>Tech stack</h2><p>Picked for the problem.</p></header>
+    <div class="stack">
+      {stack.map((row, r) => (
+        <div class:list={['marquee', { rev: r % 2 }]}><div class="track">
+          {[...row, ...row].map((t, i) => (
+            <div class="tool" aria-hidden={i >= row.length ? 'true' : undefined}>
+              {t.path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path fill={t.color ?? 'currentColor'} d={t.path} /></svg> : <span class="glyph" aria-hidden="true">{t.name.slice(0, 2)}</span>}
+              <div><b>{t.name}</b><span>{t.role}</span></div>
+            </div>
+          ))}
+        </div></div>
+      ))}
+    </div>
+  </section>
 
-  <nav id="dots" aria-label="Pages"></nav>
-  <script>import '../scripts/dots.js';</script>
+  <section class="row" id="off-the-clock">
+    <header><h2>Off the clock</h2><p>Same habit, different court.</p></header>
+    <div class="tiles">
+      <div class="tile"><canvas data-tile="rally" aria-hidden="true"></canvas><span class="m">Play</span><p>Tennis, football and table tennis. FIFA on PS5, 8 Ball Pool.</p></div>
+      <div class="tile"><canvas data-tile="wave" aria-hidden="true"></canvas><span class="m">Draw</span><p>Mostly original drawings, after Hokusai’s wave.</p></div>
+      <div class="tile"><canvas data-tile="eq" aria-hidden="true"></canvas><span class="m">On repeat</span><p>Tame Impala, Arctic Monkeys, Travis Scott, Arijit Singh.</p></div>
+      <div class="tile"><canvas data-tile="read" aria-hidden="true"></canvas><span class="m">Reading</span><p>Programming Massively Parallel Processors, postmortems, Dan Brown.</p></div>
+    </div>
+  </section>
+
+  <section class="row" id="contact">
+    <header><h2>Get in touch</h2></header>
+    <div class="contact">
+      <h3>Slow model? <span>Strange failure?</span></h3>
+      <p>Happy to talk about ML systems, LLM serving and GPUs.</p>
+      <div class="actions"><a class="btn hot" href={profile.linkedin}>Message on LinkedIn</a><a class="btn" href={profile.resume}>Download résumé</a></div>
+    </div>
+  </section>
+
+  <script>import '../scripts/home.js';</script>
 </Base>

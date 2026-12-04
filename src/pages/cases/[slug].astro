@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getCases, getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: cases[i - 1], next: cases[i + 1] },
+  }));
+}
+const { entry, prev, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const post = (await getPosts()).find((p) => p.id === d.post);
+const back = d.home ? `/#${d.nav.toLowerCase().replace(/[^a-z]+/g, '-')}` : '/#the-pattern';
+---
+<Base title={`${d.title} ${d.accent} · Nihar Patel`} description={d.wrong}>
+  <article class="report" data-scene={d.scene}>
+    <p class="m"><a href={back}>← The story</a></p>
+    <header>
+      <div class="m">{d.layer} · {d.sourceUrl ? <a href={d.sourceUrl}>{d.source} · code</a> : d.source}</div>
+      <h2>{d.title} <em>{d.accent}</em></h2>
+      <p class="ctx">{d.context}</p>
+    </header>
+    <div class="facts">
+      <div><span class="m">What went wrong</span>{d.wrong}</div>
+      <div><span class="m">Why</span>{d.why}</div>
+      <div><span class="m">What changed</span>{d.fix}</div>
+    </div>
+    <div class="num">{d.result}</div>
+    <div class="m unit">{d.unit}</div>
+    <div class="prose"><Content /></div>
+    {post && <p class="close"><a href={`/blog/${post.id}/`}>The long version, on the blog →</a></p>}
+    <nav class="pager m" aria-label="Other reports">
+      <span>{prev && <a href={`/cases/${prev.id}/`}>← {prev.data.nav}</a>}</span>
+      <span>{next && <a href={`/cases/${next.id}/`}>{next.data.nav} →</a>}</span>
+    </nav>
+  </article>
+</Base>

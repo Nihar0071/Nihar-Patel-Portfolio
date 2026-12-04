@@ -1,0 +1,12 @@
+---
+import { existsSync } from 'node:fs';
+import { getPosts, profile } from '../lib/content';
+// The résumé link appears only once a copy has been added to public/.
+const resume = existsSync('public/resume.pdf');
+const writing = (await getPosts()).length > 0;
+---
+<p class="m links">
+  <a href={profile.github}>GitHub</a> · <a href={profile.linkedin}>LinkedIn</a>
+  {resume && <> · <a href="/resume.pdf">Résumé</a></>}
+  {writing && <> · <a href="/blog/">Writing</a></>}
+</p>

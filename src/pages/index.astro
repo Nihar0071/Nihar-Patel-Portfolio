@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import Links from '../components/Links.astro';
+import { getCases, getPosts } from '../lib/content';
+
+const cases = (await getCases()).filter((c) => c.data.home);
+const posts = new Set((await getPosts()).map((p) => p.id));
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+const anchor = (nav: string) => slug(nav);
+
+const method = [
+  ['1 · Notice', 'Something is slow or failing. Pin down exactly what, and when.'],
+  ['2 · Measure', 'Time every part. Guessing is how the wrong part gets fixed.'],
+  ['3 · Explain', 'Trace it back to the first decision that led here, and why it was made.'],
+  ['4 · Fix', 'Change the cause, not the symptom. Then measure again.'],
+];
+const path = [
+  ['Nirma University · B.Tech. Computer Science', '2020 – 24', 'First research: two first-author papers, on <a href="https://www.sciopen.com/article/10.3934/era.2023330">learning from private data</a> and on <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/dac.5545">drones for public safety</a>.'],
+  ['Inferenz AI · Software Engineer', '2024', 'Machine learning features written in Rust, where speed is the point.'],
+  ['Boston University · M.S. Computer Science', '2024 – 25', 'Graduate study, including deep reinforcement learning. The third first-author paper, in <a href="https://www.nature.com/articles/s41598-026-40881-0">Scientific Reports</a>, came from here.'],
+  ['Seagate · ML Engineer Intern', '2025', 'Software agents that read documents and file them into business systems.'],
+  ['Seagate · ML Engineer', '2026 – now', 'Keeping language models fast and dependable for an internal coding tool.'],
+];
+const off = [
+  ['Play', 'Tennis, football and table tennis. FIFA on the PS5. One more game of 8 Ball Pool.'],
+  ['Art', 'Hokusai’s <i>The Great Wave</i>. Mostly, original drawings.'],
+  ['Sound', 'Tame Impala, Arctic Monkeys, Travis Scott, Arijit Singh.'],
+  ['Wear', 'Relaxed casuals. Mostly Zara.'],
+];
+---
+<Base
+  title="Nihar Patel · ML systems engineer"
+  description="Slow has a reason. Four slow or broken systems, traced to their cause and fixed, from the server down to the build."
+  paged
+  caption
+>
+  <section id="start" data-name="Start" data-scene="attention"><div class="in">
+    <div class="m">Nihar Patel · ML systems engineer</div>
+    <h1>Slow has<br /><em>a reason.</em></h1>
+    <p class="lead" style="margin-top:14px">Find it. Fix it.</p>
+    <Links />
+  </div></section>
+
+  <section id="the-idea" data-name="The idea" data-scene="cluster"><div class="in">
+    <div class="m">The idea</div>
+    <h2>A model is only as good as <em>the system around it.</em></h2>
+    <p class="lead">A brilliant AI model that takes ten seconds to answer, or falls over when a hundred people use it at once, is not much use. Usually the model itself is fine. The slowness lives in the parts around it: memory, scheduling, hardware, and the code that ties them together.</p>
+    <p class="bridge">The pages ahead go down through those parts, one layer at a time. <b>↓</b></p>
+  </div></section>
+
+  <section id="the-method" data-name="The method" data-scene="descent"><div class="in">
+    <div class="m">The method</div>
+    <h2>Four steps. <em>Every time.</em></h2>
+    <div class="cols four">{method.map(([k, v]) => <div><span class="m">{k}</span>{v}</div>)}</div>
+    <p class="bridge">Here is that method, applied four times, from the server down to the build. <b>↓</b></p>
+  </div></section>
+
+  {cases.map(({ id, data: d }) => (
+    <section id={anchor(d.nav)} data-name={d.nav} data-scene={d.scene}><div class="in case">
+      <div class="m">{d.layer} · {d.sourceUrl ? <a href={d.sourceUrl}>{d.source} · code</a> : d.source}</div>
+      <h2>{d.title} <em>{d.accent}</em></h2>
+      <p class="ctx">{d.context}</p>
+      <div class="cols">
+        <div><span class="m">What went wrong</span>{d.wrong}</div>
+        <div><span class="m">Why</span>{d.why}</div>
+        <div><span class="m">What changed</span>{d.fix}</div>
+      </div>
+      <div class="num">{d.result}</div>
+      <div class="m">{d.unit}</div>
+      <p class="m more">
+        <a href={`/cases/${id}/`}>Full report →</a>
+        {d.post && posts.has(d.post) && <> · <a href={`/blog/${d.post}/`}>The long version, on the blog →</a></>}
+      </p>
+      {d.bridge && <p class="bridge">{d.bridge} <b>↓</b></p>}
+    </div></section>
+  ))}
+
+  <section id="the-pattern" data-name="The pattern" data-scene="graph"><div class="in">
+    <div class="m">What the cases share</div>
+    <h2>The cause is never where it <em>first looks.</em></h2>
+    <div class="list">
+      <div><b>The server</b><span class="m">looked like</span><p>Too much traffic. It was a loop of thrown-away work.</p></div>
+      <div><b>The GPU</b><span class="m">looked like</span><p>Slow maths. It was one small list, rebuilt again and again.</p></div>
+      <div><b>The chip</b><span class="m">looked like</span><p>Healthy numbers. Every score was zero.</p></div>
+      <div><b>Search · <a href="/cases/moleculic/">Moleculic</a></b><span class="m">looked like</span><p>A missing word. “Zapier” was in the data; guessed extra words and a strict filter hid it.</p></div>
+    </div>
+    <p class="close">So the work starts by measuring, not guessing.</p>
+  </div></section>
+
+  <section id="path" data-name="Path" data-scene="cluster"><div class="in">
+    <div class="m">The path</div>
+    <h2>A game of <em>why.</em></h2>
+    <p class="lead">Behind most slow systems is an early, first-principles decision that later causes trouble. Tracing it back is the fun part: a game of finding out why things behave the way they do.</p>
+    <div class="list">{path.map(([a, when, p]) => <div><b>{a}</b><span class="m">{when}</span><p set:html={p} /></div>)}</div>
+  </div></section>
+
+  <section id="now" data-name="Now" data-scene="sched"><div class="in">
+    <div class="m">Now · December 2026</div>
+    <h2>Next <em>questions.</em></h2>
+    <div class="list">
+      <div><b>Life after first-come, first-served</b><span class="m">trying</span><p>Does serving requests in a different order change what a model server can do?</p></div>
+      <div><b>Programming Massively Parallel Processors</b><span class="m">reading</span><p>How graphics processors actually work.</p></div>
+      <div><b>Cloudflare’s outage</b><span class="m">studying</span><p>What failed, and what it teaches.</p></div>
+      <div><b>Python → Rust at Anthropic</b><span class="m">studying</span><p>Why a team would change languages.</p></div>
+      <div><b><a href="https://www.aifuturesmodel.com/">AI Futures</a> and the compute crunch</b><span class="m">watching</span><p>Where AI is heading, and whether there are enough chips for it.</p></div>
+      <div><b>The Da Vinci Code and Origin</b><span class="m">reading</span><p>Both at once.</p></div>
+    </div>
+  </div></section>
+
+  <section id="off-the-clock" data-name="Off the clock" data-scene="play"><div class="in">
+    <div class="m">Off the clock</div>
+    <h2>Off the <em>clock.</em></h2>
+    <div class="cols four">{off.map(([k, v]) => <div><span class="m">{k}</span><p set:html={v} /></div>)}</div>
+    <p class="close">Same habit, different court: watch, adjust, try again.</p>
+  </div></section>
+
+  <section id="contact" data-name="Contact" data-scene="attention"><div class="in">
+    <div class="m">Contact</div>
+    <h2>What’s <em>breaking?</em></h2>
+    <p class="lead">Slow models, strange failures and good postmortems are all welcome.</p>
+    <Links />
+  </div></section>
+
+  <nav id="dots" aria-label="Pages"></nav>
+  <script>import '../scripts/dots.js';</script>
+</Base>

@@ -32,6 +32,8 @@ ul{padding-left:18px}li{margin-bottom:6px}
 .btn:hover{transform:translateY(-1px)}
 .btn.hot{background:var(--hot);border-color:var(--hot);color:#fff;box-shadow:0 6px 24px color-mix(in srgb,var(--hot) 32%,transparent)}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
+.with-icon{display:inline-flex;align-items:center;gap:8px}
+.with-icon svg{width:13px;height:13px}
 .chip{font:13.5px var(--fm);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;background:var(--card);white-space:nowrap}
 .chip.hot{border-color:var(--hot);color:var(--hot)}
 .tag{display:inline-block;font:11px var(--fm);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin:0 4px 4px 0}

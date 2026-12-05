@@ -11,5 +11,6 @@ export const day = (d: Date) =>
 export const profile = {
   github: 'https://github.com/Nihar0071',
   linkedin: 'https://www.linkedin.com/in/nihar-patel-183043231/',
+  x: 'https://x.com/NiharR007997',
   resume: '/resume.pdf',
 };

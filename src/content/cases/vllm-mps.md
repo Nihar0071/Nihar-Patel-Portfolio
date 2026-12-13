@@ -1,5 +1,5 @@
 ---
-order: 2
+order: 3
 name: "vllm-mps"
 tagline: "vLLM’s paged KV cache, on Apple Silicon"
 blurb: "Profiling found a tiny tensor rebuilt every step at ~90× its CUDA cost. Cached it, warmed up the GPU at startup, batched decode."

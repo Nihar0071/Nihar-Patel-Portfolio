@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 5
 name: "TensorFlow"
 tagline: "Fixed the Bazel build for every Apple target"
 blurb: "One wrong toolchain path, copied into five configs, broke builds with “no such package”. Merged upstream."

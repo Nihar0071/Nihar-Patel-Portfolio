@@ -1,5 +1,5 @@
 ---
-order: 5
+order: 6
 name: "Moleculic"
 tagline: "Hybrid search over conversations, in Rust"
 blurb: "Keyword, semantic and graph search over chat history. Fixed query expansion that hid exact product names like “Zapier”."

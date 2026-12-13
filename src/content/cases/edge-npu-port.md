@@ -1,5 +1,5 @@
 ---
-order: 3
+order: 4
 name: "edge-npu-port"
 tagline: "Will a model run on a phone NPU, and what does int8 cost?"
 blurb: "Found why YOLO11n scored 0 mAP under int8 when the standard check said it was fine, then redesigned its detection head."

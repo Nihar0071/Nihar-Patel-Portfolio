@@ -69,3 +69,7 @@ Three standard speed-ups failed for the same reason: none of them reduces the by
 ## Keeping the answers the same
 
 Using fewer experts per word is the easy way to go faster: 4 instead of 8 gives 13.2 tokens per second instead of 8.3, but the model’s answers get measurably worse. Every change therefore goes through a quality check against the original model, comparing its predictions on fixed prompts. It passes only if the answers come out identical, or within tight limits.
+
+## The write-up
+
+The full story, with what worked, what didn't, and a few asks for the projects it builds on: [Running a 114 GB model on a 48 GB Mac, on X →](https://x.com/NiharR007997/status/2132265592799543489)
